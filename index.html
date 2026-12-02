@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saath: student cab sharing</title>
+  <meta name="description" content="Post a cab trip or join one that is already going, and split the fare with other students.">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#rides">Skip to rides</a>
+
+  
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="Saath, back to top">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        Saath
+      </a>
+      <nav class="topbar-nav" aria-label="Main">
+        <a href="#rides">Find a ride</a>
+        <button type="button" class="btn btn-primary" id="openPostBtn">Post a ride</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <h1>Share the cab, split the fare.</h1>
+          <p>Heading to the airport, the railway station or home for the weekend? Post your trip, or join one that is already going.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#rides">Find a ride</a>
+            <button type="button" class="btn btn-ghost" id="heroPostBtn">Post a ride</button>
+          </div>
+        </div>
+
+        
+        <div class="ticket demo-ticket" aria-hidden="true">
+          <div class="ticket-main">
+            <p class="when"><span class="when-day">Airport run</span></p>
+            <ol class="route">
+              <li class="stop stop-from">Campus</li>
+              <li class="stop stop-to">Airport</li>
+            </ol>
+            <p class="people">Cab fare ₹1,200</p>
+            <p class="note" id="demoCaption">The cab is full</p>
+          </div>
+          <div class="ticket-stub">
+            <p class="price"><span id="demoShare">₹300</span> <span class="price-unit">each</span></p>
+            <div class="seat-row" id="demoSeats">
+              <span class="seat is-filled"></span>
+              <span class="seat is-filled"></span>
+              <span class="seat is-filled"></span>
+              <span class="seat is-filled"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="rides" id="rides">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Open rides</h2>
+            <p class="summary" id="resultSummary" aria-live="polite"></p>
+          </div>
+          <div class="tabs" role="group" aria-label="Which rides to show">
+            <button type="button" class="tab" data-view="all" aria-pressed="true">All rides</button>
+            <button type="button" class="tab" data-view="mine" aria-pressed="false">My rides</button>
+          </div>
+        </div>
+
+        <form class="filters" id="filterForm" onsubmit="return false">
+          <div class="field">
+            <label for="fromFilter">From</label>
+            <input type="search" id="fromFilter" list="places" placeholder="Anywhere" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="toFilter">To</label>
+            <input type="search" id="toFilter" list="places" placeholder="Anywhere" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="dateFilter">Date</label>
+            <input type="date" id="dateFilter">
+          </div>
+          <div class="field">
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="soonest">Leaving soonest</option>
+              <option value="cheapest">Lowest share</option>
+              <option value="seats">Most seats free</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="clearFilters">Clear filters</button>
+        </form>
+
+        <div class="chips" id="chips" role="group" aria-label="Popular destinations"></div>
+
+        <div class="ride-grid" id="rideGrid"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <p id="emptyText"></p>
+          <button type="button" class="btn btn-primary" id="emptyPostBtn">Post a ride</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Saath is a student project built with HTML, CSS and JavaScript. Rides are saved in this browser only.</p>
+      <button type="button" class="link-button" id="resetBtn">Reset demo data</button>
+    </div>
+  </footer>
+
+  
+  <datalist id="places"></datalist>
+
+  
+  <dialog id="postDialog" aria-labelledby="postTitle">
+    <form class="dialog-form" id="postForm">
+      <div>
+        <h2 id="postTitle">Post a ride</h2>
+        <p class="hint">Your number is shown only to students who join your ride.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="postFrom">From</label>
+          <input type="text" id="postFrom" list="places" required maxlength="60" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="postTo">To</label>
+          <input type="text" id="postTo" list="places" required maxlength="60" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="postDate">Date</label>
+          <input type="date" id="postDate" required>
+        </div>
+        <div class="field">
+          <label for="postTime">Leaving at</label>
+          <input type="time" id="postTime" required>
+        </div>
+        <div class="field">
+          <label for="postFare">Total cab fare (₹)</label>
+          <input type="number" id="postFare" min="50" max="50000" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label for="postSeats">Seats you are offering</label>
+          <select id="postSeats">
+            <option value="1">1 seat</option>
+            <option value="2">2 seats</option>
+            <option value="3" selected>3 seats</option>
+            <option value="4">4 seats</option>
+            <option value="5">5 seats</option>
+            <option value="6">6 seats</option>
+          </select>
+        </div>
+        <p class="hint span-2" id="postPreview"></p>
+        <div class="field">
+          <label for="postName">Your name</label>
+          <input type="text" id="postName" required maxlength="30" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="postPhone">Mobile number</label>
+          <input type="tel" id="postPhone" required maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="A 10-digit mobile number" autocomplete="tel-national">
+        </div>
+        <div class="field span-2">
+          <label for="postNotes">Note (optional)</label>
+          <textarea id="postNotes" rows="2" maxlength="140" placeholder="Pickup point, luggage, train time"></textarea>
+        </div>
+      </div>
+
+      <p class="form-error" id="postError" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Post ride</button>
+      </div>
+    </form>
+  </dialog>
+
+  
+  <dialog id="joinDialog" aria-labelledby="joinTitle">
+    <form class="dialog-form" id="joinForm">
+      <div>
+        <h2 id="joinTitle">Join this ride</h2>
+        <p class="hint" id="joinSummary"></p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="joinName">Your name</label>
+          <input type="text" id="joinName" required maxlength="30" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="joinPhone">Mobile number</label>
+          <input type="tel" id="joinPhone" required maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="A 10-digit mobile number" autocomplete="tel-national">
+        </div>
+      </div>
+      <p class="hint">The student who posted the ride will see your number so they can reach you.</p>
+
+      <p class="form-error" id="joinError" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Join ride</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Small message that appears at the bottom of the screen -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
